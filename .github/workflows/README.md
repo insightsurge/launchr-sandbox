@@ -46,6 +46,9 @@ The coverage check decides on its own. To also show coverage on Codecov:
 - **The CI report comment:** each check that reports has `ci-report: true` under `with:`. Set it to `false` in every
   one of those files to leave the comment out; each run still shows its results on its own page under Actions.
 - **Keep the `permissions:` block as it is:** a check that reports on pull requests needs what it lists, or it stops before it starts.
+- **First GitHub Pages deploy:** if the first `pkgdown` run after switching Pages on fails at the deploy step with a
+  `github-pages` artifact error, start a fresh run (push a commit or click Run workflow) rather than re-running the
+  failed job.
 
 Scheduled runs use the default branch only, and GitHub pauses them on public repositories after 60 days with no activity.
 
@@ -53,6 +56,15 @@ Scheduled runs use the default branch only, and GitHub pauses them on public rep
 
 `r-cmd-check` fails when the tests take longer than `test-time-limit` seconds on Linux with R release (180 by default;
 0 turns it off). CRAN asks for quick checks. Move slow tests to a `-extended.R` file, or make them faster.
+
+## Requiring checks in a branch ruleset
+
+When a branch ruleset requires status checks before merging, add the stable summary check names (`check / R-CMD-check`,
+`check / full-tests`, `check / lint`, `check / coverage`, `check / no-suggests`, `check / secret-scan`, whichever
+files this package has), not the per-platform names such as `check / ubuntu-26.04 (release)`. `check / R-CMD-check`
+covers every platform in `r-cmd-check.yaml`'s `platforms`, including `R-devel` when configured, and
+`check / full-tests` covers every platform in `full-tests.yaml`; both keep the same check name when you change
+`platforms`.
 
 ## Run the checks on your computer
 
@@ -72,13 +84,14 @@ has JS or CSS. A missing one is named in the first FAIL line; without pkgdown, t
 The new-lines check counts the lines a branch adds in `R/` only, not JS or CSS. The default `fast` mode does not run the
 no-Suggests check, so an example that uses a Suggests package without guarding it passes there and fails in CI: when a
 mode leaves it out, the run ends with a note saying so. When the spelling step fails, it prints the command that adds
-the unknown words.
+the unknown words to `inst/WORDLIST` (it removes none). A package with no website adds
+`Config/quality-gate/website: none` to `DESCRIPTION`, and the website step leaves out its URL check.
 
 Then, from the package's folder, in R:
 
 ```r
 gate <- tempfile(fileext = ".R")
-download.file("https://raw.githubusercontent.com/insightsurge/launchR/v0.1.0/quality-gate/quality-gate.R", gate)
+download.file("https://raw.githubusercontent.com/insightsurge/launchR/v0.0.20/quality-gate/quality-gate.R", gate)
 system2(file.path(R.home("bin"), "Rscript"), c(gate, "full"))
 ```
 
@@ -107,11 +120,11 @@ Your CI keeps working on the old version either way.
 To keep your own copy of the checks, for example if your organisation blocks outside workflows, run launchR's `eject`
 command. The checks then live in this repository and nothing depends on launchR. "Run the checks on your computer"
 above then uses the copy of the gate in `.launchr/`. From the package's folder, in R, this downloads launchR
-0.1.0 and runs it:
+0.0.20 and runs it:
 
 ```r
 archive <- tempfile(fileext = ".tar.gz")
-download.file("https://github.com/insightsurge/launchR/archive/refs/tags/v0.1.0.tar.gz", archive, mode = "wb")
+download.file("https://github.com/insightsurge/launchR/archive/refs/tags/v0.0.20.tar.gz", archive, mode = "wb")
 folder <- tempfile()
 untar(archive, exdir = folder)
 launchr <- list.dirs(folder, recursive = FALSE)[1]
