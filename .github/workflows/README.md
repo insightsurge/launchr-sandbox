@@ -46,6 +46,7 @@ The coverage check decides on its own. To also show coverage on Codecov:
 - **The CI report comment:** each check that reports has `ci-report: true` under `with:`. Set it to `false` in every
   one of those files to leave the comment out; each run still shows its results on its own page under Actions.
 - **Keep the `permissions:` block as it is:** a check that reports on pull requests needs what it lists, or it stops before it starts.
+- **When `lint` needs an optional package for its docs** (such as `@inheritParams` from a `Suggests` package): `lint` installs hard dependencies only by default; list the extra package under `Config/Needs/lint:` in `DESCRIPTION`, or set `suggests: true` under `with:` in `lint.yaml` to install all `Suggests`.
 - **First GitHub Pages deploy:** if the first `pkgdown` run after switching Pages on fails at the deploy step with a
   `github-pages` artifact error, start a fresh run (push a commit or click Run workflow) rather than re-running the
   failed job.
@@ -91,7 +92,7 @@ Then, from the package's folder, in R:
 
 ```r
 gate <- tempfile(fileext = ".R")
-download.file("https://raw.githubusercontent.com/insightsurge/launchR/v0.0.20/quality-gate/quality-gate.R", gate)
+download.file("https://raw.githubusercontent.com/insightsurge/launchR/v0.0.21/quality-gate/quality-gate.R", gate)
 system2(file.path(R.home("bin"), "Rscript"), c(gate, "full"))
 ```
 
@@ -120,11 +121,11 @@ Your CI keeps working on the old version either way.
 To keep your own copy of the checks, for example if your organisation blocks outside workflows, run launchR's `eject`
 command. The checks then live in this repository and nothing depends on launchR. "Run the checks on your computer"
 above then uses the copy of the gate in `.launchr/`. From the package's folder, in R, this downloads launchR
-0.0.20 and runs it:
+0.0.21 and runs it:
 
 ```r
 archive <- tempfile(fileext = ".tar.gz")
-download.file("https://github.com/insightsurge/launchR/archive/refs/tags/v0.0.20.tar.gz", archive, mode = "wb")
+download.file("https://github.com/insightsurge/launchR/archive/refs/tags/v0.0.21.tar.gz", archive, mode = "wb")
 folder <- tempfile()
 untar(archive, exdir = folder)
 launchr <- list.dirs(folder, recursive = FALSE)[1]

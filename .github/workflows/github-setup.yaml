@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   setup:
-    uses: insightsurge/launchR/.github/workflows/github-setup.yaml@344ea8efde561cbf78a6497415eae1a932e5b61d
+    uses: insightsurge/launchR/.github/workflows/github-setup.yaml@e763b49cfa59ed552b4032f569f17a1314f3a60a
     with:
       dry-run: ${{ github.event_name != 'workflow_dispatch' || inputs.dry-run }}
       remove-other-labels: ${{ github.event_name == 'workflow_dispatch' && inputs.remove-other-labels }}

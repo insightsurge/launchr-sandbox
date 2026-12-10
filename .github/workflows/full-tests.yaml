@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   check:
-    uses: insightsurge/launchR/.github/workflows/full-tests.yaml@344ea8efde561cbf78a6497415eae1a932e5b61d
+    uses: insightsurge/launchR/.github/workflows/full-tests.yaml@e763b49cfa59ed552b4032f569f17a1314f3a60a
     with:
       ci-report: true   # the CI report comment on pull requests: true posts it, false leaves it out
       # One entry per run, as system/R version, comma separated. System: ubuntu, windows, macos.
